@@ -2,9 +2,9 @@
 import json
 import sys
 
-from .pascal.errors import PascalError
-from .pascal.interpreter import Interpreter
-from .pascal.parser import Parser
+from pascal import PascalError
+from pascal import Interpreter
+from pascal import Parser
 
 
 def main() -> int: # pragma: no cover

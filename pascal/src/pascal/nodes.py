@@ -50,7 +50,6 @@ class Empty:
 class Block:
     statements: list
 
-
 @dataclass
 class Program:
     block: Block

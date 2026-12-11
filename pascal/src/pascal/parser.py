@@ -48,6 +48,8 @@ class Parser:
         token = self._current()
         if token.type is TokenType.BEGIN:
             return self.complex_statement()
+        if token.type is TokenType.PRINT:
+            return self.print_statement()
         if token.type is TokenType.ID:
             return self.assignment()
         return Empty()
@@ -59,6 +61,11 @@ class Parser:
 
     def expr(self):
         node = self.term()
+        while self._current().type is TokenType.MOD:
+            op_token = self._current(); self.i += 1
+            right = self.term()
+            node = BinOp(op_token.type.name.lower(), node, right, op_token.line, op_token.col)
+
         while self._current().type is TokenType.OPERATOR and self._current().value in '+-':
             op = self._current(); self.i += 1
             node = BinOp(op.value, node, self.term(), op.line, op.col)
@@ -76,6 +83,10 @@ class Parser:
         if token.type is TokenType.OPERATOR and token.value in '+-':
             self.i += 1
             return UnaryOp(token.value, self.factor(), token.line, token.col)
+        # if token.type is TokenType.PRINT:
+            # self.i += 1
+            # inner = self.expr()
+            # return
         if token.type is TokenType.NUMBER:
             self.i += 1
             value = float(token.value) if '.' in token.value else int(token.value)
@@ -85,7 +96,3 @@ class Parser:
             inner = self.expr()
             self._check(TokenType.RPAREN, ')')
             return inner
-        if token.type is TokenType.ID:
-            self.i += 1
-            return Var(token.value, token.line, token.col)
-        raise PascalError('syntax', token.line, token.col, 'expected expression')

@@ -55,6 +55,10 @@ class Lexer:
                     tokens.append(Token(TokenType.BEGIN, word, line, col))
                 elif upper == 'END':
                     tokens.append(Token(TokenType.END, word, line, col))
+                elif upper == 'MOD':
+                    tokens.append(Token(TokenType.MOD, word, line, col))
+                elif upper == 'PRINT':
+                    tokens.append(Token(TokenType.PRINT, word, line, col))
                 else:
                     tokens.append(Token(TokenType.ID, word, line, col))
 

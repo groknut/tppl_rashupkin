@@ -1,4 +1,6 @@
 
+from ast import stmt
+
 from .errors import PascalError
 from .nodes import Assign, BinOp, Block, Empty, Number, Program, UnaryOp, Var
 from .scope import Scope
@@ -32,6 +34,12 @@ class Interpreter(NodeVisitor):
         finally:
             self.scope.pop()
 
+    def visit_print(self, node: Block):
+        self.scope = Scope()
+        for stmt in node.block.statements:
+            self.visit(stmt)
+        print(self.scope)
+
     def visit_assign(self, node: Assign) -> None:
         self.scope.assign(node.name, self.visit(node.expr))
 
@@ -57,6 +65,12 @@ class Interpreter(NodeVisitor):
             return left + right
         if node.op == '-':
             return left - right
+        if node.op == 'mod':
+            if right == 0:
+                raise PascalError(
+                'runtime', node.right.line, node.right.col, 'division by zero'
+            )
+            return left % right
         if node.op == '*':
             return left * right
         if node.op == '/':
