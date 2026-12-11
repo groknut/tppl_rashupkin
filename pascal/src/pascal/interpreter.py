@@ -35,10 +35,8 @@ class Interpreter(NodeVisitor):
             self.scope.pop()
 
     def visit_print(self, node: Block):
-        self.scope = Scope()
-        for stmt in node.block.statements:
-            self.visit(stmt)
-        print(self.scope)
+        value = self.visit(node.expr)
+        print(value)
 
     def visit_assign(self, node: Assign) -> None:
         self.scope.assign(node.name, self.visit(node.expr))

@@ -1,7 +1,7 @@
 
 from .errors import PascalError
 from .lexer import Lexer
-from .nodes import Assign, BinOp, Block, Empty, Number, Program, UnaryOp, Var
+from .nodes import Assign, BinOp, Block, Empty, Number, Print, Program, UnaryOp, Var
 from .tokens import Token, TokenType
 
 
@@ -54,6 +54,13 @@ class Parser:
             return self.assignment()
         return Empty()
 
+    def print_statement(self):
+        line, col = self._current().line, self._current().col
+        self._check(TokenType.PRINT, "PRINT")
+        expr = self.expr()
+        return Print(expr, line, col)
+
+
     def assignment(self) -> Assign:
         name = self._check(TokenType.ID, 'identifier')
         self._check(TokenType.ASSIGN, ':=')
@@ -83,10 +90,6 @@ class Parser:
         if token.type is TokenType.OPERATOR and token.value in '+-':
             self.i += 1
             return UnaryOp(token.value, self.factor(), token.line, token.col)
-        # if token.type is TokenType.PRINT:
-            # self.i += 1
-            # inner = self.expr()
-            # return
         if token.type is TokenType.NUMBER:
             self.i += 1
             value = float(token.value) if '.' in token.value else int(token.value)

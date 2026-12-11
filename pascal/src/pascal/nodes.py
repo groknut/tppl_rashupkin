@@ -54,5 +54,10 @@ class Block:
 class Program:
     block: Block
 
+@dataclass
+class Print:
+    expr: 'Node'
+    line: int
+    col: int
 
-Node = Number | Var | UnaryOp | BinOp | Assign | Empty | Block | Program
+Node = Number | Var | UnaryOp | BinOp | Assign | Empty | Block | Program | Print
