@@ -99,3 +99,7 @@ class Parser:
             inner = self.expr()
             self._check(TokenType.RPAREN, ')')
             return inner
+        if token.type is TokenType.ID:
+            self.i += 1
+            return Var(token.value, token.line, token.col)
+        raise PascalError('syntax', token.line, token.col, 'expected expression')
