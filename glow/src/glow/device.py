@@ -17,7 +17,7 @@ BAUD_MAP = {
 
 
 class DeviceBackend(ExecutionBackend):
-    def __init__(self, port, timeout=1.0, ready_timeout=0.2,
+    def __init__(self, port, timeout=3.0, ready_timeout=2.0,
                  led_count=DEVICE_LED_COUNT, baud=115200):
         if led_count <= 0:
             raise DeviceError("количество светодиодов должно быть положительным")
@@ -114,6 +114,7 @@ class DeviceBackend(ExecutionBackend):
         frame = build_frame(leds, self.led_count)
         self._send_frame(frame)
         self.frames.append(frame)
+        time.sleep(0.05)
 
     def on_wait(self, duration_ms):
         if duration_ms > 0:
