@@ -19,14 +19,6 @@ def positive_int(value):
 def create_parser():
     parser = argparse.ArgumentParser(
         prog="python main.py",
-        usage="python main.py <файл> [--device <порт>] [--device-leds <число>]",
-        description="Интерпретирует Glow-программу из <файл>.",
-        epilog=(
-            "Без --device — симуляция: выводит трассировку и общее время.\n"
-            f"С --device <порт> — отправка кадров на устройство "
-            f"(по умолчанию {DEVICE_LED_COUNT} светодиодов; "
-            f"изменить: --device-leds <число>)."
-        ),
         add_help=True,
     )
     parser.add_argument("file", help="путь к файлу с Glow-программой")
@@ -37,6 +29,13 @@ def create_parser():
         type=positive_int,
         default=DEVICE_LED_COUNT,
         help=f"количество светодиодов (по умолчанию {DEVICE_LED_COUNT})",
+    )
+    parser.add_argument(
+        "--baudrate",
+        type=int,
+        default=115200,
+        choices=[9600, 19200, 38400, 57600, 115200],
+        help="скорость порта в бод (по умолчанию 115200)",
     )
     return parser
 
@@ -58,8 +57,8 @@ def run_simulation(text, led_count):
     print(f"Общее время: {result.total_time_ms} мс")
 
 
-def run_device(text, port, led_count):
-    with DeviceBackend(port, led_count=led_count) as backend:
+def run_device(text, port, led_count, baudrate):
+    with DeviceBackend(port, led_count=led_count, baud=baudrate) as backend:
         result = Interpreter(text, backend=backend).eval()
     print(f"Отправлено кадров: {len(result.frames)} (время: {result.total_time_ms} мс)")
 
@@ -76,7 +75,7 @@ def main():
         if args.device is None:
             run_simulation(text, args.device_leds)
         else:
-            run_device(text, args.device, args.device_leds)
+            run_device(text, args.device, args.device_leds, args.baudrate)
         return 0
     except InterpreterError as e:
         print(f"{args.file}:{e}", file=sys.stderr)

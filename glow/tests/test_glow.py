@@ -278,16 +278,21 @@ class TestDevice:
         with pytest.raises(DeviceError):
             DeviceBackend("/dev/ttyUSB0", led_count=n)
 
+    @patch("glow.device.termios.tcsetattr")
+    @patch("glow.device.termios.tcgetattr")
     @patch("glow.device.os.read")
     @patch("glow.device.os.open")
     @patch("glow.device.select.select")
-    def test_open_success(self, mock_select, mock_open, mock_read):
+    def test_open_success(self, mock_select, mock_open, mock_read, mock_getattr, mock_setattr):
         mock_open.return_value = 42
         mock_select.return_value = ([42], [], [])
-        mock_read.side_effect = [b"\n"]  # Симулируем готовность устройства
+        mock_read.side_effect = [b"\n"]
+        mock_getattr.return_value = [0, 0, 0, 0, 0, 0, [0] * 8]
+
         backend = DeviceBackend("/dev/ttyUSB0")
         backend.open()
         assert backend._fd == 42
+        mock_setattr.assert_called_once()
 
     @patch("glow.device.os.open")
     def test_open_failure(self, mock_open):
@@ -425,14 +430,18 @@ class TestDevice:
         backend = DeviceBackend("/dev/ttyUSB0")
         backend.on_wait(0)
 
+    @patch("glow.device.termios.tcsetattr")
+    @patch("glow.device.termios.tcgetattr")
     @patch("glow.device.os.read")
     @patch("glow.device.os.open")
     @patch("glow.device.select.select")
     @patch("glow.device.os.close")
-    def test_context_manager(self, mock_close, mock_select, mock_open, mock_read):
+    def test_context_manager(self, mock_close, mock_select, mock_open, mock_read, mock_getattr, mock_setattr):
         mock_open.return_value = 42
         mock_select.return_value = ([42], [], [])
         mock_read.side_effect = [b"\n"]
+        mock_getattr.return_value = [0, 0, 0, 0, 0, 0, [0] * 8]
+
         with DeviceBackend("/dev/ttyUSB0") as backend:
             assert backend._fd == 42
         mock_close.assert_called_once_with(42)

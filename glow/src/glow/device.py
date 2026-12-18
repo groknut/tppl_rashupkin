@@ -1,19 +1,33 @@
 import os
 import select
+import termios
 import time
 
 from .errors import DeviceError
 from .interpreter import DEVICE_LED_COUNT, ExecutionBackend, build_frame
 
 
+BAUD_MAP = {
+    9600: termios.B9600,
+    19200: termios.B19200,
+    38400: termios.B38400,
+    57600: termios.B57600,
+    115200: termios.B115200,
+}
+
+
 class DeviceBackend(ExecutionBackend):
-    def __init__(self, port, timeout=1.0, ready_timeout=0.2, led_count=DEVICE_LED_COUNT):
+    def __init__(self, port, timeout=1.0, ready_timeout=0.2,
+                 led_count=DEVICE_LED_COUNT, baud=115200):
         if led_count <= 0:
             raise DeviceError("количество светодиодов должно быть положительным")
+        if baud not in BAUD_MAP:
+            raise DeviceError(f"неподдерживаемая скорость: {baud}")
         self.port = port
         self.timeout = timeout
         self.ready_timeout = ready_timeout
         self.led_count = led_count
+        self.baud = baud
         self._fd = None
         self.frames = []
 
@@ -24,7 +38,21 @@ class DeviceBackend(ExecutionBackend):
             self._fd = os.open(self.port, os.O_RDWR | os.O_NOCTTY)
         except OSError as e:
             raise DeviceError(f"не удалось открыть устройство '{self.port}': {e}") from e
+        self._configure_baud()
         self._read_line(self.ready_timeout)
+
+    def _configure_baud(self):
+        try:
+            attrs = termios.tcgetattr(self._fd)
+            attrs[4] = BAUD_MAP[self.baud]  # ispeed
+            attrs[5] = BAUD_MAP[self.baud]  # ospeed
+            # raw режим: без эха, без канонической обработки
+            attrs[3] = 0  # c_lflag
+            attrs[6][termios.VMIN] = 0
+            attrs[6][termios.VTIME] = 0
+            termios.tcsetattr(self._fd, termios.TCSANOW, attrs)
+        except (OSError, termios.error) as e:
+            raise DeviceError(f"не удалось настроить скорость {self.baud}: {e}") from e
 
     def close(self):
         if self._fd is not None:
