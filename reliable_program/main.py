@@ -15,7 +15,7 @@ def main():
         f.write(hdr)
         f.flush()
         state = {"lock": threading.Lock(), "received": 0, "valid": 0,
-                 "saved": 0, "connects": 0, "dedup": set(), "file": f}
+                 "saved": 0, "connects": 0, "sentinel": 0, "dedup": set(), "file": f}
         states[name] = state
         for _ in range(args.connections):
             th = threading.Thread(
@@ -49,7 +49,8 @@ def main():
         s = states[name]
         print(f"{name}: received={s['received']}, valid={s['valid']}, "
               f"saved={s['saved']}", flush=True)
-        print(f"  details: connects={s['connects']}", flush=True)
+        print(f"  details: connects={s['connects']}, "
+              f"sentinel={s['sentinel']}", flush=True)
 
 
 if __name__ == "__main__":

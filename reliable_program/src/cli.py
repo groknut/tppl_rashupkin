@@ -1,4 +1,3 @@
-"""Конфигурация и разбор аргументов."""
 import argparse
 
 HOSTS = ("84.237.21.36", "95.163.237.76")
@@ -6,6 +5,8 @@ KEY, GRANTED, GET = b"isu_pt", b"granted", b"get"
 CONNECT_TO, RECV_TO = 0.3, 0.5
 PROGRESS_EVERY = 5.0
 JITTER_MAX, BACKOFF_INIT, BACKOFF_MAX = 0.4, 0.1, 3.0
+TEMP_RANGE = (-50.0, 100.0)
+PRESS_RANGE = (1, 2000)
 
 # name -> (port, size, fmt, csv, header)
 SERVERS = {
